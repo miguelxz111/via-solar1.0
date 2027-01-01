@@ -69,10 +69,14 @@ A **Volta do Farol** é um contra o relógio de duas voltas na Orla. Aceite o co
 | --- | --- |
 | **Baía Solar** | Avenidas, litoral e um trecho de ponte. |
 | **Serra Dourada** | Relevo, curvas encadeadas e cotovelos. |
-| **Neon Metropolis** | Pista urbana com opção de chuva e corrida noturna. |
+| **Neon Metropolis** | Ruas iluminadas por letreiros, com chuva leve e reflexos no asfalto. |
 | **Vale do Gelo** | Neve, gelo polido e trechos de asfalto tratado. Freie antes de chegar ao gelo. |
 
-No menu **Corridas**, escolha Corrida rápida, Circuito, Ponto a ponto, Contra o relógio, Drift ou Campeonato. Você pode ajustar traçado, sentido, horário, clima e dificuldade. Em **Equilibrado**, os rivais usam a mecânica do seu carro. Em **Original**, cada modelo usa sua própria ficha.
+Em **Corridas**, clique na imagem da pista e escolha a modalidade, o carro, o percurso, a dificuldade e o horário. Cada pista já vem com o clima definido.
+
+A **Corrida rápida** dura uma volta e o **Circuito** dura duas. Em **Ponto a ponto**, a chegada fica antes do fim da volta. Para correr sozinho, escolha **Contra o relógio** ou **Drift**. A dificuldade só aparece quando há rivais.
+
+No **Campeonato**, cada etapa tem pista, percurso e horário definidos. Se você já começou um campeonato, pode continuar com o mesmo carro, os mesmos rivais e a pontuação que conquistou.
 
 ## Desenvolvimento
 

@@ -97,31 +97,28 @@ location.replace('./dist/index.html')
  <button class="primary" id="back">Voltar</button>
  </div>
 </section>
-<section class="modal" id="setup" hidden>
+<section class="modal" id="setup" role="dialog" aria-modal="true" aria-labelledby="setupTitle" hidden>
  <div class="panel eventPanel">
- <header><h2>Escolha a pista</h2><button id="quitSetup" aria-label="Fechar"><i data-icon="x"></i></button></header>
+ <header><h2 id="setupTitle">Escolha a pista</h2><button id="quitSetup" aria-label="Fechar"><i data-icon="x"></i></button></header>
  <div class="eventGrid">
-  <div class="preview"><canvas width="400" height="300" id="previewRoute"></canvas>
-   <strong id="trackName"></strong><small id="trackInfo"></small>
+  <div id="mapCards" role="group" aria-label="Mapas">
+   <button><img src="./src/assets/mapas/baia.webp?inline" alt=""><strong></strong></button>
+   <button><img src="./src/assets/mapas/neon.webp?inline" alt=""><strong></strong></button>
+   <button><img src="./src/assets/mapas/serra.webp?inline" alt=""><strong></strong></button>
+   <button><img src="./src/assets/mapas/vale-do-gelo.webp?inline" alt=""><strong></strong></button>
   </div>
   <div class="fields">
    <label>Modalidade<select id="mode"></select></label>
-   <label>Mapa<select id="map"></select></label>
    <label>Carro<select id="pick"></select></label>
    <label>Percurso<select id="variant"></select></label>
-   <label>Sentido<select id="direction"><option>Normal</option><option>Inverso</option></select></label>
-   <label>Voltas<select id="laps"></select></label>
-   <label>Adversários<select id="opponents"></select></label>
    <label>Dificuldade<select id="skill"></select></label>
    <label>Horário<select id="hourSelect"></select></label>
-   <label>Clima<select id="weather"></select></label>
-   <label>Desempenho<select id="equal"><option>Equilibrado</option><option>Original</option></select></label>
-   <label>Nitro<select id="nitro"><option>Ligado</option><option>Desligado</option></select></label>
-   <label>Trânsito<select id="density"></select></label>
   </div>
  </div>
- <small id="rules"></small>
- <button id="launch" class="primary"><i data-icon="play"></i>Começar</button>
+ <footer>
+  <small id="rules" aria-live="polite"></small>
+  <button id="launch" class="primary"><span>Largar</span><i data-icon="next"></i></button>
+ </footer>
  </div>
 </section>
 <section id="garage" hidden>

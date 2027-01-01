@@ -127,7 +127,8 @@ function run(){
   }
   if(m!=='drive'){
    const primary=$(m)?.querySelector<HTMLElement>('button.primary:not([hidden]),#exitFilm')
-   const focus=m==='stages'?$('stageList').firstElementChild as HTMLElement:primary
+   const focus=m==='stages'?$('stageList').firstElementChild as HTMLElement:
+    m==='setup'?$('mapCards').querySelector<HTMLButtonElement>('[aria-pressed=true]:enabled')??$('mode'):primary
    focus?.focus({preventScroll:true})
   }
   if(m==='paused'||m==='options'){
@@ -306,11 +307,21 @@ function run(){
  $('garage').onwheel=e=>{if(!(e.target as HTMLElement).closest('.panel'))optics.zoom=clamp(optics.zoom+e.deltaY*.001,.62,1.42)}
  world.onwheel=e=>{if(foot())w.zoom=clamp(w.zoom+e.deltaY*.002,1.7,5.9)}
  let padActive=false
+ $('setup').addEventListener('pointerdown',()=>$('setup').classList.remove('padFocus'))
  const previous:boolean[]=[]
  function menuMove(step:number,adjust=false){
   const fields=Array.from($(mode).querySelectorAll<HTMLElement>('button,select,input,summary'))
    .filter(e=>!e.matches(':disabled')&&e.getClientRects().length>0)
   const target=document.activeElement as HTMLElement
+  if(mode==='setup'&&target.parentElement===$('mapCards')){
+   const cards=Array.from($('mapCards').querySelectorAll('button'))
+   const i=cards.indexOf(target as HTMLButtonElement)
+   const columns=cards[2].offsetTop===cards[0].offsetTop?4:2
+   const next=adjust?cards[(i+step+cards.length)%cards.length]:cards[i+step*columns]
+   const focus=next??$(step>0?'mode':'quitSetup')
+   focus.focus()
+   return
+  }
   if(adjust&&target instanceof HTMLInputElement&&target.type==='color'){
    const colors=['#ef4138','#e69832','#dfe8ff','#26bad0','#42b876','#34295c','#1b1b28']
    const i=colors.indexOf(target.value)
@@ -345,6 +356,7 @@ function run(){
   if(edge(9)){if(mode==='drive')pause();else if(mode==='paused')change('drive');return}
   if(mode==='visit'&&trips.mini.playing()==='game'&&(left||right)){trips.mini.press(left?-1:1);return}
   if(mode!=='drive'){
+   if(mode==='setup'&&(up||down||left||right||accept))$('setup').classList.add('padFocus')
    if(cancel)window.dispatchEvent(new KeyboardEvent('keydown',{code:'Escape'}))
    else if(up||down)menuMove(up?-1:1)
    else if(left||right)menuMove(left?-1:1,true)
@@ -452,9 +464,19 @@ function run(){
    }
    if(playing==='fish'&&['Space','KeyT'].includes(e.code)){e.preventDefault();if(!e.repeat)trips.mini.press(0);return}
   }
+  if(mode==='setup'&&e.code==='Tab'){
+   const start=e.shiftKey?'quitSetup':'launch'
+   if(document.activeElement===$(start)){
+    e.preventDefault()
+    $(e.shiftKey?'launch':'quitSetup').focus()
+   }
+   return
+  }
   if(mode!=='drive'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)&&
      !(document.activeElement instanceof HTMLSelectElement||document.activeElement instanceof HTMLInputElement)){
-   e.preventDefault();menuMove(e.code==='ArrowUp'||e.code==='ArrowLeft'?-1:1);return
+   e.preventDefault()
+   menuMove(e.code==='ArrowUp'||e.code==='ArrowLeft'?-1:1,mode==='setup'&&(e.code==='ArrowLeft'||e.code==='ArrowRight'))
+   return
   }
   if(mode==='tutorial'){guide(e);return}
   if(e.repeat)return

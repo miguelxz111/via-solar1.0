@@ -1,7 +1,7 @@
 {
   "name":"via-solar","private":true,"version":"3.0.0","type":"module",
   "engines":{"node":">=22.18.0"},
-  "scripts":{"test":"node tests/speed.mjs && node tests/paths.mjs && node tests/drive.mjs && node tests/finish.mjs && node tests/impact.mjs && node tests/orla.mjs && node tests/farol.mjs && node tests/handling.mjs && node tests/winter.mjs && node tests/reference.mjs && node tests/specialist.mjs && node tests/rivals.mjs && node tests/people.mjs && node tests/city.mjs && node tests/tuning.mjs","dev":"vite","build":"tsc --noEmit && vite build","preview":"vite preview"},
+  "scripts":{"test":"node tests/race-setup.mjs && node tests/speed.mjs && node tests/paths.mjs && node tests/drive.mjs && node tests/finish.mjs && node tests/impact.mjs && node tests/orla.mjs && node tests/farol.mjs && node tests/handling.mjs && node tests/winter.mjs && node tests/reference.mjs && node tests/specialist.mjs && node tests/rivals.mjs && node tests/people.mjs && node tests/city.mjs && node tests/tuning.mjs","dev":"vite","build":"tsc --noEmit && vite build","preview":"vite preview"},
   "dependencies":{"three":"0.170.0"},
   "devDependencies":{"typescript":"5.9.3","vite":"8.4.2"}
 }

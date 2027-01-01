@@ -4,7 +4,8 @@ import {foot,avatar,walking} from './walk'
 import {directions,destination} from './guide'
 import {places} from './district'
 import {stages,mastered} from './rota'
-import {winterNames,loadGhost,farolTrial,path,defaultWeather,defaultTime,maps,modes,layouts as routes,variants,sectors,gates,player,bots,standings,race,config,cars,state as c,track,traits,traffic,conditions,times,mapChange,begin,free,enterOrla,bestRun,type Sample} from './road'
+import {championship,difficulties,raceSetup,type Cup} from './race-setup'
+import {winterNames,loadGhost,farolTrial,path,defaultTime,maps,modes,layouts as routes,variants,sectors,gates,player,bots,standings,race,config,cars,state as c,track,traits,traffic,conditions,times,mapChange,begin,free,enterOrla,bestRun,type Sample} from './road'
 import {optics} from './view'
 import {lake,winterSurface} from './winter'
 import {orlaBounds,paintOrla} from './orla'
@@ -18,7 +19,7 @@ export function fmt(t:number){
  return Math.floor(centiseconds/6000)+':'+((centiseconds%6000)/100).toFixed(2).padStart(5,'0')
 }
 export const profile={wins:0,distance:0,car:0,map:0,weather:0,time:2,density:1,
- completed:{} as Record<string,boolean>,splits:{} as Record<string,{times:number[],gates:number[]}>,results:{} as Record<string,number>,ghosts:{} as Record<string,Sample[]>,cup:null as any,titles:0}
+ completed:{} as Record<string,boolean>,splits:{} as Record<string,{times:number[],gates:number[]}>,results:{} as Record<string,number>,ghosts:{} as Record<string,Sample[]>,cup:null as Cup|null,titles:0}
 const profileVersion=5,seriesPrefix='v'+profileVersion+'/'
 let readable=true
 try{
@@ -169,25 +170,14 @@ export function events(game,change){
  let serviceDraft:ReturnType<typeof workshop>|undefined
  let stage=-1,returnTo='lobby',garageStage=-1
  let test=false,pristine=0,baseKey=''
- const tracks=[0,2,1],counts=[1,3,5,7,11,15]
- const series=[[0,2,0],[3,0,4],[2,3,2]] // mapa, hora, clima
+ const cards=Array.from($('mapCards').querySelectorAll('button'))
+ const choice={mode:1,map:0,variant:0,time:2,car:0,skill:1}
+ const selection=()=>raceSetup(choice,profile.cup,profile.density)
  const val=(id:string)=>sel(id).selectedIndex
  const set=(id:string,i:number)=>sel(id).selectedIndex=i
- const rules=[
-  'Explore as ruas. Use C para trocar de câmera e M para ampliar o mapa.',
-  'Uma volta com largada no grid. A primeira pessoa a cruzar a linha vence.',
-  'Complete os arcos em ordem. R recoloca o carro no último ponto validado.',
-  'Sprint até o último arco, em um percurso de 76% da volta.',
-  'Supere sua melhor volta. O fantasma aparece depois da primeira volta válida.',
-  'Entre nas curvas com o freio de mão. Encadeie derrapagens para aumentar o multiplicador.',
-  'Três etapas valendo pontos. Baía ao pôr do sol, serra com neblina e neon na chuva.'
- ]
- options('variant',variants);options('mode',modes);options('map',maps);options('weather',conditions);options('hourSelect',times)
- options('pick',cars.map(s=>s.name))
- options('opponents',counts);options('skill',['Fácil','Normal','Difícil','Especialista'])
- options('laps',[1,2,3,4,5,6,7,8,9,10]);options('density',['Desligado','Baixo','Médio','Alto'])
+ options('variant',variants);options('mode',modes);options('hourSelect',times)
+ options('pick',cars.map(s=>s.name));options('skill',difficulties)
  options('finish',['Metálica','Brilhante','Fosca','Perolizada']);options('rims',['Original','Cinco raios','Grafite','Bronze'])
- set('opponents',2);set('skill',1);set('laps',1)
  function restoreHome(){
   test=false;config.nitro=true;config.car=profile.car;config.traffic=profile.density
   stage=-1;garageStage=-1
@@ -198,48 +188,53 @@ export function events(game,change){
  restoreHome()
  function home(){restoreHome();change('lobby');store()}
  function showSetup(mode=1){
-  set('mode',mode);set('variant',track.variant);set('map',track.orla?profile.map:track.id);set('pick',profile.car)
-  set('weather',track.orla?profile.weather:track.weather);set('hourSelect',track.orla?profile.time:track.time)
-  set('density',mode===0?profile.density:0)
-  update();change('setup')
+  choice.mode=mode
+  choice.map=track.orla?profile.map:track.id
+  choice.time=track.orla?profile.time:track.time
+  choice.variant=track.variant
+  choice.car=profile.car
+  update()
+  change('setup')
+  $('setup').querySelector('.eventGrid')!.scrollTop=0
  }
  function update(){
-  const mode=val('mode'),solo=mode===0||mode===4||mode===5
-  const cup=mode===6&&profile.cup
-  if(mode===6){
-   const round=cup?.round||0
-   set('map',tracks[round])
-   const [v,hour,sky]=series[round]
-   set('variant',v);set('hourSelect',hour);set('weather',sky);set('direction',round===1?1:0)
-   if(cup){set('equal',cup.equal?0:1);set('nitro',cup.nitro?0:1)}
-   if(cup){set('pick',cup.car);set('opponents',counts.indexOf(cup.rivals));set('skill',cup.skill);set('laps',cup.laps-1)}
-  }
-  for(const id of ['laps','direction','skill','opponents','map','density','weather','hourSelect','pick','variant','equal','nitro']){
-   sel(id).parentElement!.hidden=(['opponents','skill','equal'].includes(id)&&solo)||(id==='laps'&&[0,1,3].includes(mode))||(id==='direction'&&!mode)
-   sel(id).disabled=(mode===6&&['map','variant','weather','hourSelect','direction'].includes(id))||!!cup&&['pick','opponents','skill','laps','equal','nitro'].includes(id)
-  }
-  const id=val('map')
-  const names=id===3?winterNames:variants
+  // A etapa tem pista e horário próprios. Ao sair do campeonato, voltam as escolhas do jogador.
+  const {map,variant,time,round,solo,config:rules}=selection()
+  const {mode,car,skill,laps,rivals}=rules
+  const fixed=mode===6,resuming=fixed&&!!profile.cup
+  cards.forEach((card,i)=>{
+   card.setAttribute('aria-pressed',String(map===i))
+   card.disabled=fixed
+  })
+  const names=map===3?winterNames:variants
   names.forEach((name,i)=>sel('variant').options[i].text=name)
-  sel('weather').options[5].hidden=sel('weather').options[5].disabled=id!==3
-  if(id!==3&&val('weather')===5)set('weather',defaultWeather[id])
-  chart($('previewRoute') as HTMLCanvasElement,id,false,mode!==0&&!!val('direction'),val('variant'))
-  $('trackName').textContent=maps[id]
-  const len=routes[val('variant')][id].length*(mode===3?.76:1)
-  $('trackInfo').textContent=(len/1000).toFixed(2).replace('.',',')+' km · '+(mode===6?'Etapa '+(tracks.indexOf(id)+1)+' de 3':times[val('hourSelect')])
-  const tip=id===3?'O azul na pista do mapa indica gelo. Freie antes de entrar. ':''
-  const goal=id===3&&mode===0?'Siga as balizas até o mirante do lago.':rules[mode]
-  $('rules').textContent=tip+goal+(mode===0?'  '+(profile.distance/1000).toFixed(1)+' km · '+profile.wins+' vitórias · '+profile.titles+' títulos':'')
-  $('launch').textContent=mode===6&&cup?'Continuar campeonato':mode===0?'Explorar':'Largar'
+  set('mode',mode);set('pick',car);set('variant',variant);set('skill',skill);set('hourSelect',time)
+  sel('variant').disabled=sel('hourSelect').disabled=fixed
+  sel('pick').disabled=resuming
+  sel('skill').disabled=solo||resuming
+  sel('skill').parentElement!.hidden=solo
+  const distance=mode===3?(routes[variant][map].length*.76/1000).toFixed(2).replace('.',',')+' km':laps===1?'1 volta':laps+' voltas'
+  const grid=rivals===1?'1 rival':rivals+' rivais'
+  $('rules').textContent=fixed?'Etapa '+(round+1)+' de '+championship.length:
+   mode===0?'Sem limite de voltas':solo?distance:distance+' · '+grid
+  $('launch').querySelector('span')!.textContent=resuming?'Continuar campeonato':mode===0?'Explorar':'Largar'
  }
- for(const e of document.querySelectorAll<HTMLSelectElement>('#setup select'))e.onchange=()=>{
-  if(e.id==='map'||e.id==='mode'&&val('mode')===6){
-   const i=val('mode')===6?profile.cup?.round||0:val('map')
-   set('hourSelect',defaultTime[i]);set('weather',defaultWeather[i])
+ cards.forEach((card,i)=>{
+  card.querySelector('strong')!.textContent=maps[i]
+  card.onclick=()=>{
+   if(choice.map===i)return
+   choice.map=i;choice.time=defaultTime[i]
+   update()
   }
-  if(e.id==='mode')set('density',!val('mode')?profile.density:0)
-  update()
+ })
+ function bindChoice(key:keyof typeof choice,id:string=key){
+  sel(id).onchange=()=>{
+   choice[key]=val(id)
+   update()
+  }
  }
+ bindChoice('mode');bindChoice('car','pick');bindChoice('variant')
+ bindChoice('skill');bindChoice('time','hourSelect')
 
  $('quitSetup').onclick=()=>{if(pristine)change('paused');else home()}
  $('setupPause').onclick=()=>{pristine=1;showSetup(race.active?config.mode:0)}
@@ -292,16 +287,16 @@ export function events(game,change){
  }
  $('launch').onclick=()=>{
   stage=-1;test=false
-  Object.assign(config,{mode:val('mode'),nitro:!val('nitro'),equal:!val('equal'),car:val('pick'),seed:Math.floor(Math.random()*1e6),laps:val('mode')===1?1:val('laps')+1,
-   rivals:counts[val('opponents')],open:val('density')>0,traffic:val('density'),skill:val('skill'),reverse:!!val('direction')})
+  const setup=selection()
+  Object.assign(config,setup.config,{seed:Math.floor(Math.random()*1e6)})
   if(config.mode===6){
    profile.cup??={round:0,points:{},nitro:config.nitro,equal:config.equal,seed:config.seed,car:config.car,skill:config.skill,rivals:config.rivals,laps:config.laps}
    config.seed=profile.cup.seed
   }
   profile.car=config.car
   if(config.mode===0)profile.density=config.traffic
-  profile.map=val('map');profile.time=val('hourSelect');profile.weather=val('weather')
-  mapChange(profile.map,profile.weather,profile.time,val('variant'));store()
+  profile.map=setup.map;profile.time=setup.time;profile.weather=setup.weather
+  mapChange(setup.map,setup.weather,setup.time,setup.variant);store()
   if(config.mode)start()
   else{if(track.id===3)c.v=0;game.snap(true);change('drive')}
  }
@@ -323,8 +318,9 @@ export function events(game,change){
  }
  $('nextRound').onclick=()=>{
   if(config.mode!==6||!profile.cup){showSetup(1);pristine=0;return}
-  const n=profile.cup.round,[v,hour,sky]=series[n]
-  config.reverse=n===1;mapChange(tracks[n],sky,hour,v);start()
+  const stage=championship[profile.cup.round]
+  config.reverse=stage.reverse
+  mapChange(stage.map,stage.weather,stage.time,stage.variant);start()
  }
  function results(){
   const drift=config.mode===5,rank=race.position,cup=config.mode===6?profile.cup:null
@@ -337,7 +333,7 @@ export function events(game,change){
    standings.forEach((p,i)=>cup.points[p.name]=(cup.points[p.name]||0)+(p.abandoned?0:points[i]??0))
    cup.round++
   }
-  const final=cup&&cup.round>=3
+  const final=cup&&cup.round>=championship.length
   const table=cup?Object.keys(cup.points).sort((a,b)=>cup.points[b]-cup.points[a]):[]
   if(final){
    if(table[0]==='Você')profile.titles++
