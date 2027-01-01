@@ -1,0 +1,30 @@
+# Dependências e saídas de compilação
+node_modules/
+.npm-cache/
+/dist/
+/coverage/
+*.tsbuildinfo
+*.log
+
+# Testes locais, versões anteriores e pacotes de distribuição
+/.qa/
+/capturas/*.jpg
+/capturas/v2/
+/corridas.csv
+*.zip
+*.bundle
+/Enviar-ao-GitHub.cmd
+
+# Configurações da máquina e credenciais
+.env
+.env.*
+!.env.example
+*.local
+.npmrc
+*.pem
+*.key
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

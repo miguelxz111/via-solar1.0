@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1521"><link rel="icon" href="./sol.svg">
+<title>Via Solar 3.0 • Rota Solar</title>
+<script id="local-launch">
+location.replace('./dist/index.html')
+</script>
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<canvas id="world"></canvas>
+<div id="loading">Preparando a avenida…</div>
+<section id="lobby" hidden>
+ <div class="start">
+  <h1 aria-label="Via Solar"><span>VIA<img src="./sol.svg" alt=""></span><em>SOLAR</em></h1>
+  <div class="actions">
+   <button id="play" class="primary"><i data-icon="play"></i>Jogar <i data-icon="next"></i></button>
+   <div class="pair"><button id="events"><i data-icon="flag"></i>Corridas</button><button id="garageBtn"><i data-icon="car"></i>Garagem</button></div>
+   <button id="roadTrip"><i data-icon="pin"></i>Rota Solar <small id="medals"></small></button>
+   <div class="pair"><button id="character">Personagem</button><button id="compare" aria-label="Comparar gráficos">Gráficos</button></div>
+   <div class="pair"><button id="howTo" aria-haspopup="dialog">Como jogar</button><button id="settings">Ajustes</button></div>
+  </div>
+ </div>
+ <button id="sound" class="sound"></button>
+ <button id="mapBtn" class="place"><i data-icon="pin"></i><span id="place"></span><b></b><i data-icon="sun"></i><span id="hour">18:42</span></button>
+</section>
+<section id="avatar" hidden>
+ <div id="lookTools"><button id="turnLook">Girar</button><button id="lookOut" aria-label="Afastar">−</button><button id="lookIn" aria-label="Aproximar">+</button></div>
+ <div class="panel" id="wardrobe">
+  <header><span>PERSONAGEM</span><span id="lookCount"></span></header>
+  <div class="pair"><button id="prevLook" aria-label="Anterior">‹</button><h2 id="presetName"></h2><button id="nextLook" aria-label="Próximo">›</button></div>
+  <div id="lookFields"></div>
+  <div class="pair"><button id="randomLook">Sortear</button><button id="resetLook">Restaurar</button></div>
+  <div class="pair"><button id="cancelLook">Cancelar</button><button id="saveLook" class="primary">Salvar</button></div>
+ </div>
+</section>
+<section id="stages" class="modal" hidden>
+ <div class="panel">
+  <header><h2>Rota Solar</h2><button id="leaveTrip" aria-label="Voltar"><i data-icon="x"></i></button></header>
+  <div id="stageList"></div>
+  <details id="history" hidden><summary>Marcas anteriores</summary><div id="archive"></div></details>
+ </div>
+</section>
+<div id="storageWarning" hidden role="alert">Não foi possível salvar neste navegador. <button id="backup">Baixar cópia</button></div>
+<section id="tutorial" class="modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle" hidden>
+ <div class="panel guide">
+  <header><h2 id="guideTitle">Como jogar</h2><button id="closeGuide" aria-label="Fechar tutorial"><i data-icon="x"></i></button></header>
+  <div class="guideModes" role="group" aria-label="Tipo de controle">
+   <button>Teclado</button><button>Celular</button><button>Controle</button>
+  </div>
+  <div id="guideRows" tabindex="0" role="region" aria-label="Comandos"></div>
+  <p id="guideTip" aria-live="polite"></p>
+  <button id="guideBack" class="primary">Voltar ao lobby</button>
+ </div>
+</section>
+<section id="drive" hidden>
+ <div class="top"><button id="parking" title="Garagem · G" aria-label="Garagem" hidden><i data-icon="car"></i></button><button id="camera" title="Câmera · C" aria-label="Câmera"><i data-icon="cam"></i></button><button id="pause" aria-label="Pausar"><i data-icon="pause"></i></button><button id="restore" aria-label="Recolocar na pista"><i data-icon="reset"></i></button><button id="race"><i data-icon="flag"></i><span>Circuito</span></button></div>
+ <div id="blindL" class="blind" hidden>‹</div><div id="blindR" class="blind" hidden>›</div><div id="braking"></div><div id="gridInfo"></div><div id="progress"></div>
+ <button id="miniBtn" aria-label="Mapa"><canvas id="mini" width="360" height="360"></canvas></button>
+ <div id="invitation" hidden>
+  <div id="lesson"></div>
+  <button id="farol" class="primary">Volta do Farol</button>
+  <button id="skip" aria-label="Dispensar convite"><i data-icon="x"></i></button>
+ </div>
+ <button id="interact" hidden></button><div id="walkPad"><button id="stick" aria-label="Andar"><i></i></button><button id="jump">Pular</button></div>
+ <div id="notice"></div><div id="count"></div>
+ <div id="touchExtras"><button data-key="horn" aria-label="Buzina"><i data-icon="on"></i></button><button data-key="view" aria-label="Olhar para trás"><i data-icon="eye"></i></button></div>
+ <div id="shiftPad"><button id="minus">−</button><button id="plus">+</button></div>
+ <div id="speed"><button id="boost" data-key="boost" aria-label="Nitro">NITRO</button><strong>0</strong> km/h <b id="gear">1</b><div id="revs"></div></div>
+ <div id="pad">
+  <div id="wheelPad">V</div><div id="steerPad"><button data-key="left" aria-label="Esquerda"><i data-icon="left"></i></button><button data-key="right" aria-label="Direita"><i data-icon="right"></i></button></div>
+  <div><button data-key="brake">MÃO</button><button data-key="down">FREIO<br>RÉ</button><button data-key="up"><i data-icon="up"></i></button></div>
+ </div>
+</section>
+<section class="modal" id="visit" hidden>
+ <div class="panel"><header><h2 id="shopTitle"></h2><button id="endVisit" aria-label="Fechar"><i data-icon="x"></i></button></header><span id="greeting"></span><canvas id="outingScreen" hidden></canvas><div id="choices"></div></div>
+</section>
+<section class="modal" id="paused" hidden>
+ <div class="panel"><h2>Pausa</h2>
+ <button id="resume" class="primary"><i data-icon="play"></i>Continuar</button>
+ <div class="pair"><button id="tripPause">Rota Solar</button><button id="quickGarage">Garagem</button></div><button id="tryFarol" hidden>Volta do Farol</button><button id="setupPause"><i data-icon="flag"></i>Corridas e mapas</button><button id="restart"></button><button id="free">Exploração livre</button>
+ <button id="compare2"><i data-icon="split"></i>Comparar gráficos</button>
+ <button id="settings2"><i data-icon="gear"></i>Configurações</button>
+ <button id="home">Voltar ao lobby</button>
+ <button id="howToPause" aria-haspopup="dialog"><i data-icon="help"></i>Como jogar</button>
+ </div>
+</section>
+<section class="modal" id="options" hidden>
+ <div class="panel"><h2>Configurações</h2>
+ <label>Qualidade<select id="quality"><option>Automática</option><option>Leve</option><option>Equilibrada</option><option>Alta</option></select></label>
+ <label>Som<input id="audio" type="checkbox"></label>
+ <label>Volume<input type="range" id="volume" min="0" max="100"></label>
+ <div id="advanced"></div>
+ <label>Movimento reduzido<input type="checkbox" id="reduced"></label>
+ <button class="primary" id="back">Voltar</button>
+ </div>
+</section>
+<section class="modal" id="setup" hidden>
+ <div class="panel eventPanel">
+ <header><h2>Escolha a pista</h2><button id="quitSetup" aria-label="Fechar"><i data-icon="x"></i></button></header>
+ <div class="eventGrid">
+  <div class="preview"><canvas width="400" height="300" id="previewRoute"></canvas>
+   <strong id="trackName"></strong><small id="trackInfo"></small>
+  </div>
+  <div class="fields">
+   <label>Modalidade<select id="mode"></select></label>
+   <label>Mapa<select id="map"></select></label>
+   <label>Carro<select id="pick"></select></label>
+   <label>Percurso<select id="variant"></select></label>
+   <label>Sentido<select id="direction"><option>Normal</option><option>Inverso</option></select></label>
+   <label>Voltas<select id="laps"></select></label>
+   <label>Adversários<select id="opponents"></select></label>
+   <label>Dificuldade<select id="skill"></select></label>
+   <label>Horário<select id="hourSelect"></select></label>
+   <label>Clima<select id="weather"></select></label>
+   <label>Desempenho<select id="equal"><option>Equilibrado</option><option>Original</option></select></label>
+   <label>Nitro<select id="nitro"><option>Ligado</option><option>Desligado</option></select></label>
+   <label>Trânsito<select id="density"></select></label>
+  </div>
+ </div>
+ <small id="rules"></small>
+ <button id="launch" class="primary"><i data-icon="play"></i>Começar</button>
+ </div>
+</section>
+<section id="garage" hidden>
+ <button id="leaveGarage" aria-label="Sair"><i data-icon="x"></i></button>
+ <div class="panel">
+  <header><b>GARAGEM</b></header>
+  <div class="pair choose"><button id="prevCar" aria-label="Anterior">‹</button><h2 id="model"></h2><button id="nextCar" aria-label="Próximo">›</button></div>
+  <small id="spec"></small><div id="bars"></div>
+  <div class="pair"><input aria-label="Cor" type="color" id="color"><select aria-label="Pintura" id="finish"></select><select aria-label="Rodas" id="rims"></select></div>
+  <div class="pair"><button id="inside">Interior</button><button id="tryCar">Testar</button><button id="compareCar">Ficha</button></div>
+  <button class="primary" id="choose">Selecionar carro</button>
+ </div>
+ <div id="zoom"><button id="farther">−</button><button id="closer">+</button></div>
+</section>
+<section id="cinema" hidden><button id="exitFilm">Fechar replay</button></section>
+<section class="modal" id="result" hidden>
+ <div class="panel"><header><h2 id="winner"></h2></header>
+ <div id="objective" hidden></div><div id="summary"></div><div id="ranking"></div>
+ <button id="again" class="primary" hidden>Tentar novamente</button><button id="backOrla" hidden>Voltar à Orla</button>
+ <div class="pair" id="afterStage" hidden><button id="progression">Rota Solar</button><button id="swap">Trocar carro</button></div>
+ <button id="watchFinish">Ver chegada</button>
+ <button id="nextRound" class="primary">Próxima corrida</button>
+ <button id="replay">Revanche</button><button id="lobbyResult">Voltar ao lobby</button>
+ </div>
+</section>
+<section class="modal" id="chart" hidden><div class="panel"><h2>Performance</h2><div id="specs"></div><button id="dismiss">Voltar</button></div></section>
+<div id="metrics" hidden></div>
+<section id="comparison" hidden>
+ <canvas id="after"></canvas><canvas id="before"></canvas>
+ <div class="tags"><span>Básico</span><span>Melhorado</span></div>
+ <div class="line"><div>‹ ›</div></div>
+ <input aria-label="Divisor da comparação" id="slider" type="range" min="0" max="1000" value="500">
+ <button id="close" aria-label="Fechar comparação"><i data-icon="x"></i></button>
+ <div class="toolbar">
+ <select aria-label="Enquadramento" id="shot"><option>Carro e pintura</option><option>Rua molhada</option><option>Árvores contra o sol</option></select>
+ <select aria-label="Melhoria" id="effect"><option value="all">Conjunto completo</option><option value="grain">Relevo do asfalto</option><option value="rough">Rugosidade</option><option value="shadows">Sombras</option><option value="contact">Oclusão de contato</option><option value="reflection">Reflexo planar</option><option value="color">Iluminação e cor</option></select>
+ </div>
+</section>
+</body></html>
