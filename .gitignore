@@ -10,6 +10,7 @@ node_modules/
 /.qa/
 /capturas/*.jpg
 /capturas/v2/
+/capturas/v3/
 /corridas.csv
 *.zip
 *.bundle
